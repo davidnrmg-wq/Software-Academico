@@ -1,78 +1,230 @@
 from django.db import models
 
-class Cidade(models.Model):
-    nome = models.CharField(max_length=100, verbose_name="Nome da cidade")
-    uf = models.CharField(max_length=2, verbose_name="UF")
+class UF(models.Model):
+    sigla = models.CharField(max_length=2, verbose_name="Sigla Da Unidade Federativa")
+    nome = models.CharField(max_length=50, verbose_name='Nome Da Unidade Federativa')
 
     def __str__(self):
-        return f"{self.nome}, {self.uf}"
+        return f'{self.sigla}'
+    
+    class Meta:
+        verbose_name = "UF"
+        verbose_name_plural = "UFs"
 
+class Cidade(models.Model):
+    nome = models.CharField(max_length=100, verbose_name="Nome da Cidade")
+    uf = models.ForeignKey(UF, on_delete=models.CASCADE, null=True, blank=True, verbose_name="UF")
+    
+    def __str__(self):
+        return f"{self.nome}, {self.uf}"
+    
     class Meta:
         verbose_name = "Cidade"
         verbose_name_plural = "Cidades"
 
 
-class Autor(models.Model):
-    nome = models.CharField(max_length=100, verbose_name="Nome do autor")
-    cidade = models.ForeignKey(Cidade, on_delete=models.CASCADE, verbose_name="Cidade do autor")
+class Ocupacao(models.Model):
+    nome = models.CharField(max_length=100, verbose_name="Ocupação")
+    
+    def __str__(self):
+        return f'{self.nome}'
+    
+    class Meta:
+        verbose_name = "Ocupação"
+        verbose_name_plural = "Ocupações"
+
+
+class AreaSaber(models.Model):
+    nome = models.CharField(max_length=100, verbose_name="Area do Saber")
+    
+    def __str__(self):
+        return f'{self.nome}'
+    
+    class Meta:
+        verbose_name = "Area do saber"
+        verbose_name_plural = "Areas dos saberes"
+
+
+class Turnos(models.Model):
+    nome = models.CharField(max_length=100, verbose_name="Turno")
 
     def __str__(self):
-        return self.nome
-
+        return f'{self.nome}'
+    
     class Meta:
-        verbose_name = "Autor"
-        verbose_name_plural = "Autores"
+        verbose_name = "Turno"
+        verbose_name_plural = "Turnos"
 
 
-class Editora(models.Model):
-    nome = models.CharField(max_length=100, verbose_name="Nome da editora")
-    site = models.CharField(max_length=100, verbose_name="Site da editora")
-    cidade = models.ForeignKey(Cidade, on_delete=models.CASCADE, verbose_name="Cidade da editora")
+class AvaliacaoTipo(models.Model):
+    nome = models.CharField(max_length=100, verbose_name="Tipo da Avaliação")
 
     def __str__(self):
-        return self.nome
-
+        return f'{self.nome}'
+    
     class Meta:
-        verbose_name = "Editora"
-        verbose_name_plural = "Editoras"
+        verbose_name = "Tipo da Avaliação"
+        verbose_name_plural = "Tipos da Avaliação"
 
 
-class Leitor(models.Model):
-    nome = models.CharField(max_length=100, verbose_name="Nome do leitor")
-    email = models.CharField(max_length=100, verbose_name="Email do leitor")
-    cpf = models.CharField(max_length=11, unique=True, verbose_name="CPF do leitor")
+class Pessoa(models.Model):
+    nome = models.CharField(max_length=100, verbose_name="Nome da Pessoa")
+    pai = models.CharField(max_length=100, verbose_name="Nome do Pai")
+    mae = models.CharField(max_length=100,verbose_name="Nome da Mãe")
+
+    data_nasc = models.DateField(verbose_name="Data de Nascimento")
+
+    email = models.CharField(max_length=100, verbose_name="Email")
+
+    cidade = models.ForeignKey(Cidade, on_delete=models.CASCADE, verbose_name="Cidade da Pessoa")
+    ocupacao = models.ForeignKey(Ocupacao, on_delete=models.CASCADE, verbose_name="Ocupação da Pessoa")
 
     def __str__(self):
-        return self.nome
-
+        return f'{self.nome}'
+    
     class Meta:
-        verbose_name = "Leitor"
-        verbose_name_plural = "Leitores"
+        verbose_name = "Pessoa"
+        verbose_name_plural = "Pessoas"
 
 
-class Genero(models.Model):
-    nome = models.CharField(max_length=100, verbose_name="Gênero")
+
+
+class InstituicaoEnsino(models.Model):
+    nome = models.CharField(max_length=100, verbose_name="Instituição")
+    site = models.CharField(max_length=100, verbose_name="Site da Instituição")
+    
+    telefone = models.CharField(max_length=20, verbose_name="Telefone")
+    
+    cidade = models.ForeignKey(Cidade, on_delete=models.CASCADE, verbose_name="Cidade da Instituição")
 
     def __str__(self):
-        return self.nome
-
+        return f'{self.nome}'
+    
     class Meta:
-        verbose_name = "Gênero"
-        verbose_name_plural = "Gêneros"
+        verbose_name = "Instituição de Ensino"
+        verbose_name_plural = "Instituições de Ensino"
 
 
-class Livro(models.Model):
-    nome = models.CharField(max_length=100, verbose_name="Nome do livro")
-    autor = models.ForeignKey(Autor, on_delete=models.CASCADE, verbose_name="Autor do livro")
-    editora = models.ForeignKey(Editora, on_delete=models.CASCADE, verbose_name="Editora do livro")
-    genero = models.ForeignKey(Genero, on_delete=models.CASCADE, verbose_name="Gênero do livro")
-    preco = models.IntegerField(verbose_name="Preço do livro")
-    data_pub = models.DateField(verbose_name="Data de publicação do livro")
-    status = models.BooleanField(verbose_name="Status do livro")
+class Curso(models.Model):
+    nome = models.CharField(max_length=100, verbose_name="Curso")
+    
+    carga_horaria_total = models.IntegerField(verbose_name="Carga Horária Total")
+    duracao_meses = models.IntegerField(verbose_name="Duração Meses")
+
+    areasaber = models.ForeignKey(AreaSaber, on_delete=models.CASCADE, verbose_name="Area Saber")
+    instituicaoensino = models.ForeignKey(InstituicaoEnsino, on_delete=models.CASCADE, verbose_name="Instituição de Ensino")
 
     def __str__(self):
-        return f"{self.nome}, {self.autor}"
-
+        return f'{self.nome}'
+    
     class Meta:
-        verbose_name = "Livro"
-        verbose_name_plural = "Livros"
+        verbose_name = "Curso"
+        verbose_name_plural = "Cursos"
+
+
+class Turma(models.Model):
+    nome = models.CharField(max_length=100, verbose_name="Turma")
+    curso = models.ForeignKey(Curso, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Curso")
+     
+    def __str__(self):
+        return f'{self.nome}'
+    
+    class Meta:
+        verbose_name = "Turma"
+        verbose_name_plural = "Turmas"
+
+
+class Disciplina(models.Model):
+    nome = models.CharField(max_length=100, verbose_name="Disciplina")
+    areasaber = models.ForeignKey(AreaSaber, on_delete=models.CASCADE, verbose_name="Area do Saber")
+    curso = models.ForeignKey(Curso, on_delete=models.CASCADE, null=True, blank=True ,verbose_name="Curso")
+    turma = models.ForeignKey(Turma, on_delete=models.CASCADE, null=True, blank=True, verbose_name='Turma')
+
+    def __str__(self):
+        return f'{self.nome}'
+    
+    class Meta:
+        verbose_name = "Disciplina"
+        verbose_name_plural = "Disciplinas"
+
+
+class Matricula(models.Model):
+    instituicaoensino = models.ForeignKey(InstituicaoEnsino, on_delete=models.CASCADE, verbose_name="Instituição de Ensino")
+    curso = models.ForeignKey(Curso, on_delete=models.CASCADE, verbose_name="Curso")
+    pessoa = models.ForeignKey(Pessoa, on_delete=models.CASCADE, verbose_name="Pessoa")
+    turma = models.ForeignKey(Turma, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Turma")
+
+    data_inicio = models.DateField(verbose_name="Data de Início")
+    data_previsao_termino = models.DateField(verbose_name="Data de Previsão de Término")
+
+    def __str__(self):
+        return f'{self.pessoa}, {self.turma}'
+    
+    class Meta:
+        verbose_name = "Matrícula"
+        verbose_name_plural = "Matrículas"
+
+
+class Avaliacao(models.Model):
+    descricao = models.TextField(max_length=300, verbose_name="Descrição")
+
+    curso = models.ForeignKey(Curso, on_delete=models.CASCADE, verbose_name="Curso")
+    disciplina = models.ForeignKey(Disciplina, on_delete=models.CASCADE, verbose_name="Disciplina")
+    avaliacaotipo = models.ForeignKey(AvaliacaoTipo, on_delete=models.CASCADE, verbose_name="Tipo da Avaliação")
+    turma = models.ForeignKey(Turma, on_delete=models.CASCADE, null=True, blank=True, verbose_name='Turma')
+
+    def __str__(self):
+        return f'{self.descricao}'
+    
+    class Meta: 
+        verbose_name = "Avaliação"
+        verbose_name_plural = "Avaliações"
+
+
+class Frequencia(models.Model):
+    curso = models.ForeignKey(Curso, on_delete=models.CASCADE, verbose_name="Curso")
+    disciplina = models.ForeignKey(Disciplina, on_delete=models.CASCADE, verbose_name="Disciplina")
+    pessoa = models.ForeignKey(Pessoa, on_delete=models.CASCADE, verbose_name="Pessoa")
+    turma = models.ForeignKey(Turma, on_delete=models.CASCADE, null=True, blank=True, verbose_name='Turma')
+    
+    numero_faltas = models.IntegerField(verbose_name="Número de Faltas")
+
+    def __str__(self):
+        return f'{self.numero_faltas}'
+    
+    class Meta:
+        verbose_name = "Frequência"
+        verbose_name_plural = "Frequências"
+
+
+class CursoDisciplina(models.Model):
+    disciplina = models.ForeignKey(Disciplina, on_delete=models.CASCADE, verbose_name="Disciplina")
+    
+    carga_horaria = models.IntegerField(verbose_name="Carga Horária")
+
+    curso = models.ForeignKey(Curso, on_delete=models.CASCADE, verbose_name="Curso")
+    
+    periodo = models.CharField(max_length=100, verbose_name="Período")
+
+    def __str__(self):
+        return f'{self.curso}, {self.disciplina}'
+    
+    class Meta:
+        verbose_name = "Curso Disciplina"
+        verbose_name_plural = "Cursos Disciplinas"
+
+
+class Ocorrencia(models.Model):
+    descricao = models.TextField(max_length=300, verbose_name="Descrição")
+    
+    data = models.DateField(verbose_name="Data")
+
+    disciplina = models.ForeignKey(Disciplina, on_delete=models.CASCADE, verbose_name="Disciplina")
+    pessoa = models.ForeignKey(Pessoa, on_delete=models.CASCADE, verbose_name="Pessoa")
+
+    def __str__(self):
+        return f'{self.descricao}'
+    
+    class Meta:
+        verbose_name = "Ocorrência"
+        verbose_name_plural = "Ocorrências"
